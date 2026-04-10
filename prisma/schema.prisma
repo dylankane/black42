@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Lead {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  companyName String?
+  companyUrl  String?
+  interest    String   // Black 42 | MKG Digital | Boceto | AVA 10 | AI Labs
+  message     String?  // agent-collected conversation summary
+  budgetRange String?  // agent-collected
+  timeline    String?  // agent-collected urgency
+  source      String   @default("form") // "form" | "agent"
+  sessionId   String?  // links to agent chat session
+  status      String   @default("new") // new | contacted | qualified | rejected
+  notes       String?  // internal staff notes
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("leads")
+}
+
+model Staff {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("staff") // "admin" | "staff"
+  createdAt DateTime @default(now())
+
+  @@map("staff")
+}
+
+model ChatLog {
+  id        String   @id @default(cuid())
+  sessionId String
+  role      String
+  message   String
+  timestamp DateTime @default(now())
+
+  @@index([sessionId])
+  @@map("chat_logs")
+}
