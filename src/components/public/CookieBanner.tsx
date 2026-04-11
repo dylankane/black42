@@ -35,7 +35,7 @@ export default function CookieBanner() {
       }, delay);
     };
 
-    const fallback = setTimeout(() => show(0), 1500);
+    const fallback = setTimeout(() => show(0), 8000);
 
     const handler = () => {
       clearTimeout(fallback);
