@@ -39,7 +39,7 @@ export default function CookieBanner() {
 
     const handler = () => {
       clearTimeout(fallback);
-      show(3000);
+      show(5500);
     };
 
     window.addEventListener("pageReady", handler);
@@ -73,8 +73,8 @@ export default function CookieBanner() {
           transition={{ type: "spring", stiffness: 60, damping: 20 }}
           className="fixed bottom-0 left-0 right-0 z-[100] border-t border-white/10 bg-black/95 backdrop-blur-sm"
         >
-          <div className="max-w-5xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-            <p className="text-white/55 text-xs tracking-wide leading-relaxed">
+          <div className="max-w-5xl mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-4">
+            <p className="text-white/55 text-sm tracking-wide leading-relaxed">
               {tr.cookieBannerText}{" "}
               <Link
                 href="/info#cookies"
