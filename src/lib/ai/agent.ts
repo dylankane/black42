@@ -137,7 +137,7 @@ async function runAgenticLoop(
     }
 
     // Build assistant content array from completed blocks
-    const assistantContent: Anthropic.Messages.ContentBlockParam[] = [];
+    const assistantContent: Anthropic.Messages.ContentBlock[] = [];
     const toolCalls: Array<{ id: string; name: string; input: Record<string, unknown> }> = [];
 
     for (const block of Object.values(blocks)) {
