@@ -13,6 +13,11 @@ export default function InfoPage() {
   const tr = t[lang].info;
 
   const [active, setActive] = useState<SectionId>("contact");
+
+  const [contactName,    setContactName]    = useState("");
+  const [contactEmail,   setContactEmail]   = useState("");
+  const [contactMessage, setContactMessage] = useState("");
+  const [contactState,   setContactState]   = useState<"idle" | "sending" | "sent" | "error">("idle");
   const sectionRefs = useRef<Record<SectionId, HTMLElement | null>>({
     contact: null,
     privacy: null,
@@ -155,29 +160,63 @@ export default function InfoPage() {
             <h2 className="text-sm font-light tracking-[0.2em] uppercase text-white/75 mb-6">
               {tr.formTitle}
             </h2>
-            <form onSubmit={(e) => e.preventDefault()} className="space-y-4">
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setContactState("sending");
+                try {
+                  const res = await fetch("/api/contact", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name: contactName, email: contactEmail, message: contactMessage }),
+                  });
+                  if (!res.ok) throw new Error();
+                  setContactState("sent");
+                  setContactName(""); setContactEmail(""); setContactMessage("");
+                } catch {
+                  setContactState("error");
+                }
+              }}
+              className="space-y-4"
+            >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <input
                   type="text"
                   placeholder={tr.namePlaceholder}
+                  value={contactName}
+                  onChange={(e) => setContactName(e.target.value)}
+                  required
                   className="w-full bg-transparent border border-white/40 rounded-lg px-4 py-3 text-sm text-white placeholder-white/50 outline-none focus:border-white/65 transition-colors"
                 />
                 <input
                   type="email"
                   placeholder={tr.emailPlaceholder}
+                  value={contactEmail}
+                  onChange={(e) => setContactEmail(e.target.value)}
+                  required
                   className="w-full bg-transparent border border-white/40 rounded-lg px-4 py-3 text-sm text-white placeholder-white/50 outline-none focus:border-white/65 transition-colors"
                 />
               </div>
               <textarea
                 placeholder={tr.messagePlaceholder}
                 rows={5}
+                value={contactMessage}
+                onChange={(e) => setContactMessage(e.target.value)}
+                required
                 className="w-full bg-transparent border border-white/40 rounded-lg px-4 py-3 text-sm text-white placeholder-white/50 outline-none focus:border-white/65 transition-colors resize-none"
               />
+              {contactState === "sent" && (
+                <p className="text-white/60 text-xs tracking-wide">{tr.formSent}</p>
+              )}
+              {contactState === "error" && (
+                <p className="text-red-400/70 text-xs tracking-wide">{tr.formError}</p>
+              )}
               <button
                 type="submit"
-                className="border border-white/55 rounded-lg px-8 py-2.5 text-xs tracking-widest uppercase text-white/80 hover:text-white hover:border-white/80 transition-colors"
+                disabled={contactState === "sending" || contactState === "sent"}
+                className="border border-white/55 rounded-lg px-8 py-2.5 text-xs tracking-widest uppercase text-white/80 hover:text-white hover:border-white/80 transition-colors disabled:opacity-40"
               >
-                {tr.send}
+                {contactState === "sending" ? tr.formSending : tr.send}
               </button>
             </form>
           </div>

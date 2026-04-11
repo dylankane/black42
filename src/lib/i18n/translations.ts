@@ -107,6 +107,9 @@ export const t = {
       emailPlaceholder:   "Email",
       messagePlaceholder: "Message",
       send:          "Send",
+      formSending:   "Sending...",
+      formSent:      "Message sent. We\u2019ll be in touch.",
+      formError:     "Something went wrong. Please try again.",
       // Privacy Policy
       privacyTitle:   "Privacy Policy",
       privacy1Title:  "1. Data Controller",
@@ -271,6 +274,9 @@ export const t = {
       emailPlaceholder:   "Email",
       messagePlaceholder: "Mensaje",
       send:          "Enviar",
+      formSending:   "Enviando...",
+      formSent:      "Mensaje enviado. Nos pondremos en contacto.",
+      formError:     "Algo sali\u00f3 mal. Int\u00e9ntalo de nuevo.",
       // Privacy Policy
       privacyTitle:   "Pol\u00edtica de Privacidad",
       privacy1Title:  "1. Responsable del Tratamiento",
