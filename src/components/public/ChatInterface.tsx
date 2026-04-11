@@ -68,7 +68,7 @@ export default function ChatInterface() {
   const { lang } = useLanguage();
   const tr = t[lang];
 
-  const sessionId    = useRef<string>(uuidv4());
+  const sessionId    = useRef<string>("");
   const isLoadingRef = useRef(false);
   const viewIndexRef = useRef(0);
   const messagesRef  = useRef<Message[]>([]);
@@ -85,13 +85,53 @@ export default function ChatInterface() {
     return () => window.removeEventListener("resize", update);
   }, []);
 
+  // Init session ID from sessionStorage (persists for the browser tab lifetime)
+  useEffect(() => {
+    const KEY = "b42_session";
+    let id = sessionStorage.getItem(KEY);
+    if (!id) {
+      id = uuidv4();
+      sessionStorage.setItem(KEY, id);
+    }
+    sessionId.current = id;
+
+    // Load any existing history for this session
+    fetch(`/api/chat/history?sessionId=${id}`)
+      .then((r) => r.json())
+      .then((logs: { id: string; role: string; message: string }[]) => {
+        if (logs.length > 0) {
+          const loaded: Message[] = logs.map((log) => ({
+            id: log.id,
+            role: log.role === "assistant" ? "agent" : ("user" as const),
+            text: log.message,
+          }));
+          setMessages(loaded);
+          setViewIndex(loaded.length - 1);
+        }
+      })
+      .catch(() => {/* silent — fresh session */});
+  }, []);
+
   // Initial greeting — fires 1.5s after loading screen has fully faded
+  // Skipped if history was already loaded for this session
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const handler = () => {
       timer = setTimeout(() => {
-        setMessages([{ id: "init", role: "agent", text: t[lang].greeting }]);
-        setViewIndex(0);
+        setMessages((prev) => {
+          if (prev.length > 0) return prev; // history loaded — don't overwrite
+
+          const greetingText = t[lang].greeting;
+
+          // Persist greeting to DB so the agent sees it as part of conversation history
+          fetch("/api/chat/history", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sessionId: sessionId.current, message: greetingText }),
+          }).catch(() => {/* silent */});
+
+          return [{ id: "init", role: "agent", text: greetingText }];
+        });
       }, 1500);
     };
     window.addEventListener("pageReady", handler);

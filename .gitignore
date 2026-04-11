@@ -32,6 +32,10 @@ prisma/dev.db-journal
 # vercel
 .vercel
 
+# Claude memory / local docs
+TODO.md
+.claude
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

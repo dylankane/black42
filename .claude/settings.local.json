@@ -6,7 +6,10 @@
       "Bash(powershell.exe:*)",
       "Bash(find \"/c/Users/dylan/black42/src\" -type f \\\\\\( -name \"*.ts\" -o -name \"*.tsx\" \\\\\\) -exec wc -l {} \\\\;)",
       "Bash(npm list:*)",
-      "Bash(npx prisma:*)"
+      "Bash(npx prisma:*)",
+      "Bash(npm install:*)",
+      "Bash(npm.cmd install:*)",
+      "Bash(cmd.exe /c \"npm install @langchain/community\")"
     ]
   }
 }

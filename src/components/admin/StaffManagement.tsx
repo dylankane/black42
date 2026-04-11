@@ -19,7 +19,6 @@ export default function StaffManagement() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
 
-  // Form state
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -40,32 +39,24 @@ export default function StaffManagement() {
     }
   };
 
-  useEffect(() => {
-    fetchStaff();
-  }, []);
+  useEffect(() => { fetchStaff(); }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setSaving(true);
-
     try {
       const res = await fetch("/api/admin/staff", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password, role }),
       });
-
       if (!res.ok) {
         const data = await res.json();
         setError(data.error || tr.staffError);
         return;
       }
-
-      setName("");
-      setEmail("");
-      setPassword("");
-      setRole("staff");
+      setName(""); setEmail(""); setPassword(""); setRole("staff");
       setShowForm(false);
       fetchStaff();
     } finally {
@@ -80,61 +71,38 @@ export default function StaffManagement() {
         <table className="w-full text-left">
           <thead>
             <tr className="border-b border-white/10">
-              <th className="px-4 py-3 text-[10px] tracking-widest uppercase text-white/30 font-normal">
-                {tr.colName}
-              </th>
-              <th className="px-4 py-3 text-[10px] tracking-widest uppercase text-white/30 font-normal">
-                {tr.colEmail}
-              </th>
-              <th className="px-4 py-3 text-[10px] tracking-widest uppercase text-white/30 font-normal">
-                {tr.colRole}
-              </th>
-              <th className="px-4 py-3 text-[10px] tracking-widest uppercase text-white/30 font-normal">
-                {tr.colAdded}
-              </th>
+              <th className="px-4 py-3 text-[10px] tracking-widest uppercase text-white/55 font-normal">{tr.colName}</th>
+              <th className="px-4 py-3 text-[10px] tracking-widest uppercase text-white/55 font-normal">{tr.colEmail}</th>
+              <th className="px-4 py-3 text-[10px] tracking-widest uppercase text-white/55 font-normal">{tr.colRole}</th>
+              <th className="px-4 py-3 text-[10px] tracking-widest uppercase text-white/55 font-normal">{tr.colAdded}</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td
-                  colSpan={4}
-                  className="px-4 py-8 text-center text-white/20 text-xs tracking-widest uppercase"
-                >
+                <td colSpan={4} className="px-4 py-8 text-center text-white/45 text-xs tracking-widest uppercase">
                   {tr.loading}
                 </td>
               </tr>
             ) : staff.length === 0 ? (
               <tr>
-                <td
-                  colSpan={4}
-                  className="px-4 py-8 text-center text-white/20 text-xs tracking-widest uppercase"
-                >
+                <td colSpan={4} className="px-4 py-8 text-center text-white/45 text-xs tracking-widest uppercase">
                   {tr.noStaff}
                 </td>
               </tr>
             ) : (
               staff.map((member) => (
-                <tr
-                  key={member.id}
-                  className="border-b border-white/5"
-                >
-                  <td className="px-4 py-3 text-sm text-white/80">
-                    {member.name}
-                  </td>
-                  <td className="px-4 py-3 text-sm text-white/50">
-                    {member.email}
-                  </td>
+                <tr key={member.id} className="border-b border-white/5">
+                  <td className="px-4 py-3 text-sm text-white/90">{member.name}</td>
+                  <td className="px-4 py-3 text-sm text-white/65">{member.email}</td>
                   <td className="px-4 py-3">
-                    <span className="text-[10px] tracking-widest uppercase text-white/40 border border-white/10 rounded-full px-2.5 py-0.5">
+                    <span className="text-[10px] tracking-widest uppercase text-white/60 border border-white/25 rounded-full px-2.5 py-0.5">
                       {member.role}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-xs text-white/30">
+                  <td className="px-4 py-3 text-xs text-white/55">
                     {new Date(member.createdAt).toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
+                      day: "numeric", month: "short", year: "numeric",
                     })}
                   </td>
                 </tr>
@@ -144,17 +112,16 @@ export default function StaffManagement() {
         </table>
       </div>
 
-      {/* Add staff button / form */}
       {!showForm ? (
         <button
           onClick={() => setShowForm(true)}
-          className="border border-white/20 rounded-lg px-6 py-2.5 text-xs tracking-widest uppercase text-white/50 hover:text-white hover:border-white/50 transition-colors"
+          className="border border-white/40 rounded-lg px-6 py-2.5 text-xs tracking-widest uppercase text-white/65 hover:text-white hover:border-white/65 transition-colors"
         >
           {tr.addStaff}
         </button>
       ) : (
-        <div className="border border-white/10 rounded-xl p-6 max-w-md">
-          <h2 className="text-sm font-light tracking-[0.2em] uppercase text-white/60 mb-6">
+        <div className="border border-white/25 rounded-xl p-6 max-w-md">
+          <h2 className="text-sm font-light tracking-[0.2em] uppercase text-white/75 mb-6">
             {tr.newStaff}
           </h2>
 
@@ -165,7 +132,7 @@ export default function StaffManagement() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full bg-transparent border border-white/10 rounded-lg px-4 py-3 text-sm text-white placeholder-white/30 outline-none focus:border-white/30 transition-colors"
+              className="w-full bg-transparent border border-white/40 rounded-lg px-4 py-3 text-sm text-white placeholder-white/50 outline-none focus:border-white/65 transition-colors"
             />
             <input
               type="email"
@@ -173,7 +140,7 @@ export default function StaffManagement() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full bg-transparent border border-white/10 rounded-lg px-4 py-3 text-sm text-white placeholder-white/30 outline-none focus:border-white/30 transition-colors"
+              className="w-full bg-transparent border border-white/40 rounded-lg px-4 py-3 text-sm text-white placeholder-white/50 outline-none focus:border-white/65 transition-colors"
             />
             <input
               type="password"
@@ -181,11 +148,11 @@ export default function StaffManagement() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="w-full bg-transparent border border-white/10 rounded-lg px-4 py-3 text-sm text-white placeholder-white/30 outline-none focus:border-white/30 transition-colors"
+              className="w-full bg-transparent border border-white/40 rounded-lg px-4 py-3 text-sm text-white placeholder-white/50 outline-none focus:border-white/65 transition-colors"
             />
 
             <div>
-              <label className="text-white/30 text-xs tracking-widest uppercase block mb-2">
+              <label className="text-white/55 text-xs tracking-widest uppercase block mb-2">
                 {tr.roleLabel}
               </label>
               <div className="flex gap-2">
@@ -196,8 +163,8 @@ export default function StaffManagement() {
                     onClick={() => setRole(r)}
                     className={`text-xs tracking-widest uppercase px-3 py-1.5 rounded-lg border transition-colors ${
                       role === r
-                        ? "border-white/60 text-white"
-                        : "border-white/10 text-white/30 hover:border-white/30"
+                        ? "border-white/70 text-white"
+                        : "border-white/25 text-white/55 hover:border-white/45"
                     }`}
                   >
                     {r}
@@ -206,25 +173,20 @@ export default function StaffManagement() {
               </div>
             </div>
 
-            {error && (
-              <p className="text-red-400/80 text-xs tracking-wide">{error}</p>
-            )}
+            {error && <p className="text-red-400/80 text-xs tracking-wide">{error}</p>}
 
             <div className="flex gap-3 pt-2">
               <button
                 type="submit"
                 disabled={saving}
-                className="border border-white/40 rounded-lg px-6 py-2 text-xs tracking-widest uppercase text-white/70 hover:text-white hover:border-white/70 transition-colors disabled:opacity-30"
+                className="border border-white/55 rounded-lg px-6 py-2 text-xs tracking-widest uppercase text-white/80 hover:text-white hover:border-white/80 transition-colors disabled:opacity-30"
               >
                 {saving ? tr.creating : tr.create}
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setShowForm(false);
-                  setError("");
-                }}
-                className="text-white/30 hover:text-white/60 text-xs tracking-widest uppercase transition-colors px-4 py-2"
+                onClick={() => { setShowForm(false); setError(""); }}
+                className="text-white/55 hover:text-white text-xs tracking-widest uppercase transition-colors px-4 py-2"
               >
                 {tr.cancel}
               </button>

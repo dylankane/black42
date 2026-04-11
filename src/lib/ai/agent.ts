@@ -2,6 +2,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { retrieveContext } from "./vectorstore";
 import { buildSystemPrompt } from "./prompt";
 import { prisma } from "@/lib/db/prisma";
+import { sendMail } from "@/lib/email/mailer";
+import { staffNotificationEmail, visitorConfirmationEmail } from "@/lib/email/templates";
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
@@ -40,28 +42,39 @@ async function executeTool(
   name: string,
   input: Record<string, unknown>,
   sessionId: string,
+  lang: string,
 ): Promise<string> {
   if (name === "save_lead") {
+    const leadData = {
+      name:        String(input.name),
+      email:       String(input.email),
+      companyName: input.company_name  ? String(input.company_name)  : null,
+      companyUrl:  input.company_url   ? String(input.company_url)   : null,
+      interest:    String(input.interest),
+      message:     input.message       ? String(input.message)       : null,
+      budgetRange: input.budget_range  ? String(input.budget_range)  : null,
+      timeline:    input.timeline      ? String(input.timeline)      : null,
+      source:      "agent" as const,
+      sessionId,
+    };
+
     try {
-      await prisma.lead.create({
-        data: {
-          name:         String(input.name),
-          email:        String(input.email),
-          companyName:  input.company_name  ? String(input.company_name)  : null,
-          companyUrl:   input.company_url   ? String(input.company_url)   : null,
-          interest:     String(input.interest),
-          message:      input.message       ? String(input.message)       : null,
-          budgetRange:  input.budget_range  ? String(input.budget_range)  : null,
-          timeline:     input.timeline      ? String(input.timeline)      : null,
-          source:       "agent",
-          sessionId,
-        },
-      });
-      return "Lead saved successfully.";
+      await prisma.lead.create({ data: leadData });
     } catch (err) {
       console.error("[save_lead]", err);
       return "Failed to save lead.";
     }
+
+    // Fire both emails — non-blocking, errors logged but not thrown
+    const staffEmail = staffNotificationEmail({ ...leadData, sessionId });
+    const visitorEmail = visitorConfirmationEmail(lang);
+
+    await Promise.allSettled([
+      sendMail({ to: "black42@black42.eu", ...staffEmail }),
+      sendMail({ to: leadData.email,       ...visitorEmail }),
+    ]);
+
+    return "Lead saved successfully.";
   }
   return "Unknown tool.";
 }
@@ -70,6 +83,7 @@ async function runAgenticLoop(
   messages: Anthropic.Messages.MessageParam[],
   systemPrompt: string,
   sessionId: string,
+  lang: string,
   controller: ReadableStreamDefaultController<string>,
 ): Promise<void> {
   const currentMessages = [...messages];
@@ -149,7 +163,7 @@ async function runAgenticLoop(
     // Execute each tool and collect results
     const toolResults: Anthropic.Messages.ToolResultBlockParam[] = [];
     for (const toolCall of toolCalls) {
-      const result = await executeTool(toolCall.name, toolCall.input, sessionId);
+      const result = await executeTool(toolCall.name, toolCall.input, sessionId, lang);
       toolResults.push({
         type: "tool_result",
         tool_use_id: toolCall.id,
@@ -179,7 +193,7 @@ export async function runAgent(
   return new ReadableStream<string>({
     async start(controller) {
       try {
-        await runAgenticLoop(messages, systemPrompt, sessionId, controller);
+        await runAgenticLoop(messages, systemPrompt, sessionId, lang, controller);
         controller.close();
       } catch (err) {
         console.error("[agent] error:", err);

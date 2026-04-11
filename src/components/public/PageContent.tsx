@@ -228,6 +228,7 @@ export default function PageContent() {
         {showForm && <LeadForm onClose={() => setShowForm(false)} />}
       </AnimatePresence>
 
+
       {/* Pill trigger — fixed to right edge, vertically centered */}
       {/* Pill trigger — fixed to right edge, vertically centered */}
       <div className="fixed z-50" style={{ right: "1.75rem", top: "50%", transform: "translateY(-50%)" }}>

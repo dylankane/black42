@@ -14,7 +14,7 @@ export default function DashboardShell({ userName, userRole, children }: Props) 
     <SessionProvider>
       <div className="min-h-screen bg-black text-white">
         <StaffNav userName={userName} userRole={userRole} />
-        <main className="pt-14">{children}</main>
+        <main className="pt-24">{children}</main>
       </div>
     </SessionProvider>
   );

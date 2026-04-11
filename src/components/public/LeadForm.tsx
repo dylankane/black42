@@ -35,7 +35,7 @@ export default function LeadForm({ onClose }: Props) {
       const res = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, companyName, companyUrl, interest, source: "form" }),
+        body: JSON.stringify({ name, email, companyName, companyUrl, interest, source: "form", lang }),
       });
 
       if (!res.ok) throw new Error("failed");
@@ -174,6 +174,7 @@ export default function LeadForm({ onClose }: Props) {
                       <polyline points="6 9 12 15 18 9" />
                     </svg>
                   </div>
+                  <p className="text-white/35 text-[10px] leading-relaxed mt-1">{tr.interestHint}</p>
                 </div>
               </div>
 

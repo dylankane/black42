@@ -163,7 +163,7 @@ export default function ChatInput({ onSubmit, disabled, ttsEnabled, onTtsToggle 
           onKeyDown={handleKey}
           disabled={disabled}
           placeholder={listening ? tr.listening : tr.placeholder}
-          className="flex-1 bg-transparent text-white/70 text-xs md:text-sm placeholder-white/50 outline-none resize-none leading-relaxed"
+          className="flex-1 bg-transparent text-white/70 text-base placeholder-white/50 outline-none resize-none leading-relaxed"
           style={{ overflowY: "hidden" }}
         />
 

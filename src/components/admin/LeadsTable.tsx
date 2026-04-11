@@ -35,7 +35,6 @@ export default function LeadsTable() {
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<Lead | null>(null);
 
-  // Filters
   const [statusFilter, setStatusFilter] = useState("all");
   const [sourceFilter, setSourceFilter] = useState("all");
   const [search, setSearch] = useState("");
@@ -63,19 +62,11 @@ export default function LeadsTable() {
     }
   }, [statusFilter, sourceFilter, search, page]);
 
-  useEffect(() => {
-    fetchLeads();
-  }, [fetchLeads]);
-
-  // Reset to page 1 when filters change
-  useEffect(() => {
-    setPage(1);
-  }, [statusFilter, sourceFilter, search]);
+  useEffect(() => { fetchLeads(); }, [fetchLeads]);
+  useEffect(() => { setPage(1); }, [statusFilter, sourceFilter, search]);
 
   const handleUpdate = (updated: Lead) => {
-    setLeads((prev) =>
-      prev.map((l) => (l.id === updated.id ? updated : l))
-    );
+    setLeads((prev) => prev.map((l) => (l.id === updated.id ? updated : l)));
     setSelected(updated);
   };
 
@@ -84,10 +75,9 @@ export default function LeadsTable() {
     fetchLeads();
   };
 
-  // Summary counts
   const counts = {
     total,
-    new: leads.filter((l) => l.status === "new").length,
+    new:       leads.filter((l) => l.status === "new").length,
     contacted: leads.filter((l) => l.status === "contacted").length,
     qualified: leads.filter((l) => l.status === "qualified").length,
   };
@@ -98,24 +88,22 @@ export default function LeadsTable() {
     <div>
       {/* Summary */}
       <div className="flex gap-6 mb-8">
-        <Stat label={tr.statTotal} value={counts.total} />
-        <Stat label={tr.statNew} value={counts.new} />
+        <Stat label={tr.statTotal}     value={counts.total} />
+        <Stat label={tr.statNew}       value={counts.new} />
         <Stat label={tr.statContacted} value={counts.contacted} />
         <Stat label={tr.statQualified} value={counts.qualified} />
       </div>
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-4 mb-6">
-        {/* Search */}
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={tr.searchPlaceholder}
-          className="bg-transparent border border-white/10 rounded-lg px-4 py-2 text-sm text-white placeholder-white/20 outline-none focus:border-white/30 transition-colors w-64"
+          className="bg-transparent border border-white/35 rounded-lg px-4 py-2 text-sm text-white placeholder-white/45 outline-none focus:border-white/55 transition-colors w-64"
         />
 
-        {/* Status filter */}
         <div className="flex gap-1">
           {statusFilters.map((s) => (
             <button
@@ -123,8 +111,8 @@ export default function LeadsTable() {
               onClick={() => setStatusFilter(s)}
               className={`text-[10px] tracking-widest uppercase px-2.5 py-1.5 rounded-lg border transition-colors ${
                 statusFilter === s
-                  ? "border-white/50 text-white"
-                  : "border-white/10 text-white/30 hover:text-white/60"
+                  ? "border-white/65 text-white"
+                  : "border-white/25 text-white/55 hover:text-white/80"
               }`}
             >
               {s}
@@ -132,7 +120,6 @@ export default function LeadsTable() {
           ))}
         </div>
 
-        {/* Source filter */}
         <div className="flex gap-1">
           {sourceFilters.map((s) => (
             <button
@@ -140,8 +127,8 @@ export default function LeadsTable() {
               onClick={() => setSourceFilter(s)}
               className={`text-[10px] tracking-widest uppercase px-2.5 py-1.5 rounded-lg border transition-colors ${
                 sourceFilter === s
-                  ? "border-white/50 text-white"
-                  : "border-white/10 text-white/30 hover:text-white/60"
+                  ? "border-white/65 text-white"
+                  : "border-white/25 text-white/55 hover:text-white/80"
               }`}
             >
               {s}
@@ -166,13 +153,13 @@ export default function LeadsTable() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-white/20 text-xs tracking-widest uppercase">
+                <td colSpan={6} className="px-4 py-8 text-center text-white/45 text-xs tracking-widest uppercase">
                   {tr.loading}
                 </td>
               </tr>
             ) : leads.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-white/20 text-xs tracking-widest uppercase">
+                <td colSpan={6} className="px-4 py-8 text-center text-white/45 text-xs tracking-widest uppercase">
                   {tr.noLeads}
                 </td>
               </tr>
@@ -181,24 +168,14 @@ export default function LeadsTable() {
                 <tr
                   key={lead.id}
                   onClick={() => setSelected(lead)}
-                  className="border-b border-white/5 hover:bg-white/[0.02] cursor-pointer transition-colors"
+                  className="border-b border-white/5 hover:bg-white/[0.03] cursor-pointer transition-colors"
                 >
-                  <td className="px-4 py-3 text-sm text-white/80">
-                    {lead.name}
-                  </td>
-                  <td className="px-4 py-3 text-sm text-white/50">
-                    {lead.email}
-                  </td>
-                  <td className="px-4 py-3 text-sm text-white/50">
-                    {lead.interest}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-white/30 tracking-widest uppercase">
-                    {lead.source}
-                  </td>
-                  <td className="px-4 py-3">
-                    <StatusBadge status={lead.status} />
-                  </td>
-                  <td className="px-4 py-3 text-xs text-white/30">
+                  <td className="px-4 py-3 text-sm text-white/90">{lead.name}</td>
+                  <td className="px-4 py-3 text-sm text-white/65">{lead.email}</td>
+                  <td className="px-4 py-3 text-sm text-white/65">{lead.interest}</td>
+                  <td className="px-4 py-3 text-xs text-white/55 tracking-widest uppercase">{lead.source}</td>
+                  <td className="px-4 py-3"><StatusBadge status={lead.status} /></td>
+                  <td className="px-4 py-3 text-xs text-white/55">
                     {new Date(lead.createdAt).toLocaleDateString("en-GB", {
                       day: "numeric",
                       month: "short",
@@ -217,30 +194,23 @@ export default function LeadsTable() {
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="text-white/30 hover:text-white/70 text-xs tracking-widest uppercase transition-colors disabled:opacity-20"
+            className="text-white/55 hover:text-white/80 text-xs tracking-widest uppercase transition-colors disabled:opacity-20"
           >
             {tr.prev}
           </button>
-          <span className="text-white/30 text-xs">
-            {page} / {totalPages}
-          </span>
+          <span className="text-white/55 text-xs">{page} / {totalPages}</span>
           <button
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             disabled={page === totalPages}
-            className="text-white/30 hover:text-white/70 text-xs tracking-widest uppercase transition-colors disabled:opacity-20"
+            className="text-white/55 hover:text-white/80 text-xs tracking-widest uppercase transition-colors disabled:opacity-20"
           >
             {tr.next}
           </button>
         </div>
       )}
 
-      {/* Detail modal */}
       {selected && (
-        <LeadDetail
-          lead={selected}
-          onClose={handleClose}
-          onUpdate={handleUpdate}
-        />
+        <LeadDetail lead={selected} onClose={handleClose} onUpdate={handleUpdate} />
       )}
     </div>
   );
@@ -249,17 +219,15 @@ export default function LeadsTable() {
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div>
-      <p className="text-white/30 text-[10px] tracking-widest uppercase">
-        {label}
-      </p>
-      <p className="text-white/80 text-xl font-light">{value}</p>
+      <p className="text-white/55 text-[10px] tracking-widest uppercase">{label}</p>
+      <p className="text-white/90 text-xl font-light">{value}</p>
     </div>
   );
 }
 
 function Th({ children }: { children: React.ReactNode }) {
   return (
-    <th className="px-4 py-3 text-[10px] tracking-widest uppercase text-white/30 font-normal">
+    <th className="px-4 py-3 text-[10px] tracking-widest uppercase text-white/55 font-normal">
       {children}
     </th>
   );
